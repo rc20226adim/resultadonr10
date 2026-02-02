@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📊 Painel do Instrutor | NR-10 Nacional Gás</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --yellow: #FFD600; --orange: #F0883E; --red: #E53935; --green: #43A047;
+    --blue: #58A6FF; --dark: #0D1117; --card: #161B22; --border: #30363D;
+    --text: #E6EDF3; --muted: #8B949E;
+  }
+  body { font-family: 'Outfit', sans-serif; background: var(--dark); color: var(--text); min-height: 100vh; }
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(67,160,71,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(67,160,71,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)} }
+  @keyframes pop { 0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1} }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+  header { text-align: center; padding: 24px 20px 12px; position: relative; z-index: 1; }
+  header h1 {
+    font-size: 24px; font-weight: 900;
+    background: linear-gradient(90deg, var(--green), #66BB6A);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  header p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600;
+    margin-bottom: 12px; transition: color 0.3s;
+  }
+  .back-link:hover { color: var(--green); }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px; margin-bottom: 16px; position: relative; overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+  .card-glow {
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;
+  }
+  .badge-green { background: rgba(67,160,71,.12); color: var(--green); }
+  .badge-red { background: rgba(229,57,53,.12); color: var(--red); }
+  .badge-blue { background: rgba(88,166,255,.12); color: var(--blue); }
+
+  .btn {
+    padding: 10px 22px; border-radius: 10px; border: none;
+    font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 13px;
+    cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+  .btn-green { background: var(--green); color: #fff; box-shadow: 0 4px 12px rgba(67,160,71,.25); }
+  .btn-blue { background: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(88,166,255,.25); }
+  .btn-red { background: var(--red); color: #fff; box-shadow: 0 4px 12px rgba(229,57,53,.25); }
+  .btn-gray { background: var(--border); color: var(--muted); }
+  .btn-lg { padding: 16px 36px; font-size: 16px; }
+  .btn-sm { padding: 8px 14px; font-size: 12px; }
+
+  input[type="password"] {
+    width: 100%; padding: 12px 16px; border-radius: 10px; text-align: center;
+    border: 2px solid var(--border); background: var(--dark); color: var(--text);
+    font-size: 16px; font-family: 'Outfit', sans-serif; outline: none;
+    transition: border-color 0.3s;
+  }
+  input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(67,160,71,.15); }
+
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px; margin: 16px 0;
+  }
+  .stat-card { border-radius: 12px; padding: 18px; text-align: center; }
+  .stat-card.blue { background: rgba(88,166,255,.06); border: 1px solid rgba(88,166,255,.2); }
+  .stat-card.green { background: rgba(67,160,71,.06); border: 1px solid rgba(67,160,71,.2); }
+  .stat-card.red { background: rgba(229,57,53,.06); border: 1px solid rgba(229,57,53,.2); }
+  .stat-card.yellow { background: rgba(255,214,0,.06); border: 1px solid rgba(255,214,0,.2); }
+  .stat-value { font-size: 32px; font-weight: 900; line-height: 1; }
+  .stat-value.blue { color: var(--blue); }
+  .stat-value.green { color: var(--green); }
+  .stat-value.red { color: var(--red); }
+  .stat-value.yellow { color: var(--yellow); }
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
+  table { width: 100%; border-collapse: separate; border-spacing: 0 3px; }
+  th {
+    padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 600;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 12px; font-size: 13px; color: var(--text);
+    background: rgba(13,17,23,.4); border-bottom: 1px solid rgba(48,54,61,.3);
+  }
+  tr:hover td { background: rgba(13,17,23,.7); }
+
+  .progress-bar-sm {
+    height: 5px; border-radius: 3px; background: rgba(229,57,53,.12); overflow: hidden;
+  }
+  .progress-fill-sm {
+    height: 100%; border-radius: 3px; background: var(--red); transition: width 0.5s;
+  }
+
+  .empty-state {
+    text-align: center; padding: 50px 20px;
+  }
+  .center { text-align: center; }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .overflow-x { overflow-x: auto; }
+
+  .detail-row {
+    display: flex; align-items: center; gap: 8px; padding: 6px 0;
+    border-bottom: 1px solid rgba(48,54,61,.25); font-size: 12px;
+  }
+  .detail-row:last-child { border: none; }
+  .detail-icon {
+    width: 20px; height: 20px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; flex-shrink: 0;
+  }
+  .detail-icon.ok { background: rgba(67,160,71,.15); color: var(--green); }
+  .detail-icon.fail { background: rgba(229,57,53,.15); color: var(--red); }
+
+  @media(max-width:600px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    th, td { padding: 8px 6px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<header>
+  <a href="index.html" class="back-link">← Voltar ao Portal</a>
+  <h1>📊 Painel do Instrutor</h1>
+  <p>Resultados das avaliações NR-10</p>
+</header>
+
+<div class="container" id="app"></div>
+
+<script>
+const QUESTIONS = [
+  { id:1, q:"Qual é o objetivo principal da NR-10?", c:1 },
+  { id:2, q:"Medida de proteção coletiva PRIORITÁRIA?", c:2 },
+  { id:3, q:"Trabalhador CAPACITADO segundo a NR-10?", c:2 },
+  { id:4, q:"Frequência padrão da rede elétrica no Brasil?", c:1 },
+  { id:5, q:"Corrente que causa TETANIA?", c:1 },
+  { id:6, q:"Eletricidade estática em GLP gerada por:", c:0 },
+  { id:7, q:"Definição de ZONA 1?", c:1 },
+  { id:8, q:"5º passo da desenergização?", c:2 },
+  { id:9, q:"Vestimenta PROIBIDA com risco de arco?", c:2 },
+  { id:10, q:"Fator elétrico do Hindenburg?", c:2 },
+  { id:11, q:"Regra do cabo terra no GLP a granel?", c:1 },
+  { id:12, q:"Frequência RCP?", c:2 },
+  { id:13, q:"Ação CORRETA em queimaduras?", c:3 },
+  { id:14, q:"Definição de equipotencialização?", c:1 },
+  { id:15, q:"Direito de recusa quando?", c:2 },
+  { id:16, q:"Prazo da CAT?", c:1 },
+  { id:17, q:"Isolação mínima ferramentas BT?", c:2 },
+  { id:18, q:"Marcação 'Ex d'?", c:2 },
+  { id:19, q:"Trabalho em AT/SEP?", c:1 },
+  { id:20, q:"BT não é baixo risco na Nacional Gás?", c:1 }
+];
+
+let authenticated = false;
+let results = [];
+let view = 'list'; // 'list' or index number
+let password = '';
+
+function loadResults() {
+  try {
+    results = JSON.parse(localStorage.getItem('nr10-results') || '[]');
+  } catch(e) { results = []; }
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (!authenticated) { renderLogin(app); return; }
+  loadResults();
+  if (typeof view === 'number') renderDetail(app, view);
+  else renderDashboard(app);
+}
+
+function renderLogin(app) {
+  app.innerHTML = `
+    <div class="card center" style="max-width:400px;margin:0 auto;padding:36px">
+      <div class="card-glow"></div>
+      <div style="font-size:52px;margin-bottom:12px">🔐</div>
+      <h2 style="font-size:20px;font-weight:900;margin-bottom:4px">Acesso do Instrutor</h2>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:24px">Digite a senha para acessar os resultados</p>
+      <input type="password" id="inp-pass" placeholder="Senha do instrutor" onkeydown="if(event.key==='Enter')tryLogin()">
+      <button class="btn btn-green btn-lg" style="width:100%;justify-content:center;margin-top:16px" onclick="tryLogin()">
+        Acessar Resultados
+      </button>
+      <p style="font-size:11px;color:var(--muted);margin-top:14px">Senha padrão: <strong>nr10</strong></p>
+    </div>`;
+}
+
+function renderDashboard(app) {
+  const total = results.length;
+  const approved = results.filter(r => r.approved).length;
+  const failed = total - approved;
+  const avg = total > 0 ? Math.round(results.reduce((a, r) => a + r.percentage, 0) / total) : 0;
+
+  let tableRows = '';
+  if (total > 0) {
+    tableRows = results.map((r, i) => `
+      <tr>
+        <td>${i+1}</td>
+        <td style="font-weight:600">${r.name}</td>
+        <td style="color:var(--muted)">${r.email}</td>
+        <td>${r.score}/${r.total}</td>
+        <td><span style="font-weight:800;color:${r.percentage>=70?'var(--green)':'var(--red)'}">${r.percentage}%</span></td>
+        <td><span class="badge ${r.approved?'badge-green':'badge-red'}">${r.approved?'APROVADO':'REPROVADO'}</span></td>
+        <td style="font-size:11px;color:var(--muted)">${new Date(r.timestamp).toLocaleString('pt-BR')}</td>
+        <td><button class="btn btn-blue btn-sm" onclick="viewDetail(${i})">Detalhe</button></td>
+      </tr>
+    `).join('');
+  }
+
+  // Most missed questions
+  let missedHtml = '';
+  if (total > 0) {
+    const missed = QUESTIONS.map((q, i) => {
+      const wrong = results.filter(r => r.answers && r.answers[q.id] !== q.c).length;
+      const pct = Math.round(wrong / total * 100);
+      return { i, q: q.q, pct };
+    }).filter(m => m.pct >= 30).sort((a, b) => b.pct - a.pct);
+
+    if (missed.length > 0) {
+      missedHtml = missed.map(m => `
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+            <span style="color:var(--muted)">Q${m.i+1}: ${m.q}</span>
+            <span style="color:var(--red);font-weight:700">${m.pct}% erraram</span>
+          </div>
+          <div class="progress-bar-sm"><div class="progress-fill-sm" style="width:${m.pct}%"></div></div>
+        </div>
+      `).join('');
+    } else {
+      missedHtml = '<p style="color:var(--muted);font-size:13px;text-align:center">✅ Nenhuma questão com taxa de erro acima de 30%. Excelente desempenho!</p>';
+    }
+  }
+
+  app.innerHTML = `
+    <div class="flex-between" style="margin-bottom:16px">
+      <h2 style="font-size:18px;font-weight:800">📊 Resultados da Turma</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-blue btn-sm" onclick="render()">🔄 Atualizar</button>
+        <button class="btn btn-green btn-sm" onclick="exportCSV()">📥 Exportar CSV</button>
+        <button class="btn btn-red btn-sm" onclick="clearAll()">🗑️ Limpar Tudo</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card blue"><div class="stat-value blue">${total}</div><div class="stat-label">TOTAL ALUNOS</div></div>
+      <div class="stat-card green"><div class="stat-value green">${approved}</div><div class="stat-label">APROVADOS</div></div>
+      <div class="stat-card red"><div class="stat-value red">${failed}</div><div class="stat-label">REPROVADOS</div></div>
+      <div class="stat-card yellow"><div class="stat-value yellow">${avg}%</div><div class="stat-label">MÉDIA TURMA</div></div>
+    </div>
+
+    ${total === 0 ? `
+      <div class="card empty-state">
+        <div style="font-size:52px;opacity:.4;margin-bottom:10px">📭</div>
+        <p style="color:var(--muted);font-size:14px">Nenhum resultado ainda. Os resultados aparecerão aqui quando os alunos completarem a avaliação.</p>
+        <p style="color:var(--muted);font-size:12px;margin-top:8px">Envie o link do arquivo <strong>avaliacao.html</strong> para os alunos.</p>
+      </div>
+    ` : `
+      <div class="card">
+        <h3 style="font-size:14px;font-weight:700;margin-bottom:12px">Resultados por Aluno</h3>
+        <div class="overflow-x">
+          <table>
+            <thead><tr><th>#</th><th>Nome</th><th>E-mail</th><th>Acertos</th><th>Nota</th><th>Status</th><th>Data</th><th>Ação</th></tr></thead>
+            <tbody>${tableRows}</tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:14px;font-weight:700;margin-bottom:14px">📊 Questões Mais Erradas</h3>
+        ${missedHtml}
+      </div>
+    `}`;
+}
+
+function renderDetail(app, idx) {
+  const r = results[idx];
+  if (!r) { view = 'list'; render(); return; }
+  const letters = ['A','B','C','D'];
+
+  const rows = QUESTIONS.map((q, i) => {
+    const ua = r.answers ? r.answers[q.id] : undefined;
+    const ok = ua === q.c;
+    return `<div class="detail-row">
+      <span class="detail-icon ${ok?'ok':'fail'}">${ok?'✓':'✗'}</span>
+      <span style="flex:1;color:var(--muted)">Q${i+1}: ${q.q}</span>
+      <span class="badge ${ok?'badge-green':'badge-red'}">${ok ? '✓ Certo' : '✗ Errado → '+letters[q.c]}</span>
+    </div>`;
+  }).join('');
+
+  app.innerHTML = `
+    <button class="btn btn-gray btn-sm" onclick="backToList()" style="margin-bottom:12px">← Voltar ao Painel</button>
+    <div class="card">
+      <div class="card-glow" style="background:linear-gradient(90deg,transparent,${r.approved?'var(--green)':'var(--red)'},transparent)"></div>
+      <div class="flex-between">
+        <div>
+          <h2 style="font-size:18px;font-weight:800;margin-bottom:2px">${r.name}</h2>
+          <p style="font-size:12px;color:var(--muted)">${r.email}</p>
+        </div>
+        <span class="badge ${r.approved?'badge-green':'badge-red'}">${r.approved?'✅ APROVADO':'❌ REPROVADO'}</span>
+      </div>
+      <div class="stats-grid" style="margin-top:16px">
+        <div class="stat-card green"><div class="stat-value green">${r.score}/${r.total}</div><div class="stat-label">ACERTOS</div></div>
+        <div class="stat-card blue"><div class="stat-value blue">${r.percentage}%</div><div class="stat-label">NOTA</div></div>
+        <div class="stat-card yellow"><div class="stat-value yellow">${r.duration ? Math.floor(r.duration/60)+'m' : 'N/A'}</div><div class="stat-label">DURAÇÃO</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;font-weight:700;margin-bottom:12px">Detalhamento por Questão</h3>
+      ${rows}
+    </div>`;
+}
+
+function tryLogin() {
+  const pass = document.getElementById('inp-pass').value;
+  if (pass === 'nr10') { authenticated = true; render(); }
+  else { alert('Senha incorreta!'); }
+}
+
+function viewDetail(i) { view = i; render(); }
+function backToList() { view = 'list'; render(); }
+
+function clearAll() {
+  if (confirm('Tem certeza que deseja limpar TODOS os resultados? Esta ação é irreversível.')) {
+    localStorage.removeItem('nr10-results');
+    results = [];
+    render();
+  }
+}
+
+function exportCSV() {
+  if (results.length === 0) { alert('Nenhum resultado para exportar.'); return; }
+  const hdr = 'Nome,Email,Acertos,Total,Porcentagem,Status,Data/Hora,Duracao(s)\n';
+  const rows = results.map(r =>
+    `"${r.name}","${r.email}",${r.score},${r.total},${r.percentage}%,${r.approved?'APROVADO':'REPROVADO'},"${new Date(r.timestamp).toLocaleString('pt-BR')}",${r.duration||'N/A'}`
+  ).join('\n');
+  const blob = new Blob([hdr + rows], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'resultados_nr10_' + new Date().toISOString().split('T')[0] + '.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+render();
+</script>
+</body>
+</html>
